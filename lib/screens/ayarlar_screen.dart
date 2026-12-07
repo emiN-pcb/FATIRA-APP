@@ -453,8 +453,7 @@ class _AyarlarScreenState extends State<AyarlarScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '• Anahtarsız (Ücretsiz & Sınırsız): Dijital e-Fatura ve banka dekontu PDF\'leri hiçbir anahtar olmadan cihazınızda otomatik okunur.
-'
+                                  '• Anahtarsız (Ücretsiz & Sınırsız): Dijital e-Fatura ve banka dekontu PDF\'leri hiçbir anahtar olmadan cihazınızda otomatik okunur.\n'
                                   '• İsteğe Bağlı Gemini AI: Kamera/fotoğraf (yakıt fişi, kâğıt fatura) veya taranmış resim PDF okutmak isterseniz aistudio.google.com/apikey adresinden ücretsiz anahtar alıp buraya girebilirsiniz.',
                                   style: TextStyle(color: Colors.white.withOpacity(0.84), fontSize: 11.8, height: 1.4),
                                 ),
