@@ -1,4 +1,4 @@
-name: FATIRA v6.2 Pro - Android APK, Windows EXE ve iOS Web PWA
+name: FATIRA v6.3 Pro - Android APK, Windows EXE ve iOS Web PWA
 
 on:
   push:
@@ -9,10 +9,6 @@ permissions:
   contents: read
   pages: write
   id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
 
 jobs:
   build_android_apk:
@@ -32,7 +28,6 @@ jobs:
         run: |
           DIR=$(dirname "$(find . -maxdepth 3 -name pubspec.yaml | head -n 1)")
           cd "$DIR"
-          sed -i 's/file_picker:.*/file_picker: 10.3.8/' pubspec.yaml
           flutter create --platforms=android --org com.fatira.app --project-name fatira .
           python3 - << 'PY'
           import pathlib
@@ -42,7 +37,15 @@ jobs:
               mt = mt.replace('android:label="fatira"', 'android:label="FATIRA"')
               if 'android.permission.INTERNET' not in mt:
                   mt = mt.replace('<application', '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
+              if 'android.permission.CAMERA' not in mt:
+                  mt = mt.replace('<application', '<uses-permission android:name="android.permission.CAMERA"/>\n    <application', 1)
               mf.write_text(mt)
+          gp = pathlib.Path("android/gradle.properties")
+          if gp.exists():
+              gt = gp.read_text()
+              if "useUnbundled=true" not in gt:
+                  gt += "\ndev.steenbakker.mobile_scanner.useUnbundled=true\n"
+                  gp.write_text(gt)
           kts = pathlib.Path("android/app/build.gradle.kts")
           grv = pathlib.Path("android/app/build.gradle")
           if kts.exists():
@@ -84,7 +87,6 @@ jobs:
         run: |
           $pub = Get-ChildItem -Recurse -Depth 3 -Filter pubspec.yaml | Select-Object -First 1
           Set-Location $pub.DirectoryName
-          (Get-Content "pubspec.yaml") -replace 'file_picker:.*', 'file_picker: 10.3.8' | Set-Content "pubspec.yaml"
           flutter create --platforms=windows --org com.fatira.app --project-name fatira .
           Copy-Item -Force "assets\icon\app_icon.ico" "windows\runner\resources\app_icon.ico"
           (Get-Content "windows\runner\main.cpp") -replace 'L"fatira"', 'L"FATIRA"' | Set-Content "windows\runner\main.cpp"
@@ -110,7 +112,6 @@ jobs:
         run: |
           DIR=$(dirname "$(find . -maxdepth 3 -name pubspec.yaml | head -n 1)")
           cd "$DIR"
-          sed -i 's/file_picker:.*/file_picker: 10.3.8/' pubspec.yaml
           flutter create --platforms=web --org com.fatira.app --project-name fatira .
           python3 - << 'PY'
           import json, pathlib, shutil
