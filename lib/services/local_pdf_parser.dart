@@ -83,22 +83,33 @@ class LocalPdfParser {
   }
 
   static double? _tutarCikar(String text) {
+    // 1. ÖNCELİK: Tevkifatlı nakliye e-Faturalarında her zaman 'Ödenecek Tutar' esastır!
     final priorityPatterns = [
-      RegExp(r'(?:Ödenecek\s*Tutar|Genel\s*Toplam|Vergiler\s*Dahil\s*Toplam\s*Tutar|Toplam\s*Tutar|İşlem\s*Tutarı|Havale\s*Tutarı|EFT\s*Tutarı|FAST\s*Tutarı|Net\s*Tutar|Tutar)\s*[:\-]?\s*(?:TL|TRY|₺)?\s*([\d.,]+)', caseSensitive: false),
+      RegExp(r'Ödenecek\s*Tutar\s*[:\-]?\s*(?:TL|TRY|₺)?\s*([\d.,]+)', caseSensitive: false),
+      RegExp(r'(?:İşlem\s*Tutarı|Havale\s*Tutarı|EFT\s*Tutarı|FAST\s*Tutarı|Ödenen\s*Tutar|Net\s*Tutar)\s*[:\-]?\s*(?:TL|TRY|₺)?\s*([\d.,]+)', caseSensitive: false),
+      RegExp(r'(?:Genel\s*Toplam|Vergiler\s*Dahil\s*Toplam\s*Tutar|Toplam\s*Tutar|Tutar)\s*[:\-]?\s*(?:TL|TRY|₺)?\s*([\d.,]+)', caseSensitive: false),
       RegExp(r'([\d]{1,3}(?:\.[\d]{3})+,\d{2})\s*(?:TL|TRY|₺)', caseSensitive: false),
       RegExp(r'([\d]+,\d{2})\s*(?:TL|TRY|₺)', caseSensitive: false),
     ];
 
-    for (final rx in priorityPatterns) {
-      final matches = rx.allMatches(text);
-      double? best;
-      for (final m in matches) {
-        final v = _parseTrNumber(m.group(1) ?? '');
-        if (v != null && v > 0) {
-          if (best == null || v > best) best = v;
+    for (int idx = 0; idx < priorityPatterns.length; idx++) {
+      final matches = priorityPatterns[idx].allMatches(text).toList();
+      if (matches.isEmpty) continue;
+      if (idx <= 1) {
+        for (final m in matches.reversed) {
+          final v = _parseTrNumber(m.group(1) ?? '');
+          if (v != null && v > 0) return v;
         }
+      } else {
+        double? best;
+        for (final m in matches) {
+          final v = _parseTrNumber(m.group(1) ?? '');
+          if (v != null && v > 0) {
+            if (best == null || v > best) best = v;
+          }
+        }
+        if (best != null) return best;
       }
-      if (best != null) return best;
     }
     return null;
   }
