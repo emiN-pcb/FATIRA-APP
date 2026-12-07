@@ -1,7 +1,7 @@
 class AppConfig {
   AppConfig._();
 
-  static const String appVersion = '6.2.0';
+  static const String appVersion = '6.3.0';
   static const String githubRepo = 'emiN-pcb/FATIRA-APP';
   static const String webAppUrl = 'https://emin-pcb.github.io/FATIRA-APP/';
 

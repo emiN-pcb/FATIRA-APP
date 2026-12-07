@@ -1,6 +1,8 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../models/models.dart';
 import '../services/db_service.dart';
@@ -43,8 +45,34 @@ class _FirmaKoduScreenState extends State<FirmaKoduScreen> {
     widget.onTamamlandi();
   }
 
+  String _qrdenKodAyikla(String raw) {
+    final trimmed = raw.trim();
+    final uri = Uri.tryParse(trimmed);
+    if (uri != null && uri.queryParameters.containsKey('kod')) {
+      return (uri.queryParameters['kod'] ?? '').trim().toUpperCase();
+    }
+    return trimmed.toUpperCase();
+  }
+
+  Future<void> _qrOkut() async {
+    final okunan = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const _QrTarayiciEkrani()),
+    );
+    if (okunan == null || okunan.trim().isEmpty) return;
+    final kod = _qrdenKodAyikla(okunan);
+    if (kod.length < 4) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Geçerli bir FATIRA Proje QR kodu okunamadı.')),
+      );
+      return;
+    }
+    _kodCtrl.text = kod;
+    await _mevcutKodlaGir();
+  }
+
   Future<void> _mevcutKodlaGir() async {
-    final kod = _kodCtrl.text.trim().toUpperCase();
+    final kod = _qrdenKodAyikla(_kodCtrl.text);
     if (kod.length < 4) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Lütfen en az 4 karakterli geçerli bir Proje / Firma Kodu girin.')),
@@ -61,6 +89,11 @@ class _FirmaKoduScreenState extends State<FirmaKoduScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.windows ||
+            defaultTargetPlatform == TargetPlatform.macOS ||
+            defaultTargetPlatform == TargetPlatform.linux);
+
     return Scaffold(
       body: LiquidGlassBackground(
         child: SafeArea(
@@ -106,7 +139,7 @@ class _FirmaKoduScreenState extends State<FirmaKoduScreen> {
                             icon: const Icon(Icons.auto_awesome),
                             label: Text(
                               _yukleniyor ? 'Hazırlanıyor...' : 'Yeni Proje Kodu Oluştur ve Başla',
-                              style: const TextStyle(fontWeight: FontWeight.bold),
+                              style: const TextWeightBold(),
                             ),
                           ),
                         ],
@@ -121,7 +154,7 @@ class _FirmaKoduScreenState extends State<FirmaKoduScreen> {
                               style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 6),
                           Text(
-                            'Sana verilen kodu yaz (veya QR kodu telefon kamerasıyla okut) — tüm kayıtların anında açılsın.',
+                            'Sana verilen kodu yaz veya uygulama içi QR okutucu ile tarat — tüm kayıtların anında açılsın.',
                             style: TextStyle(color: Colors.white.withOpacity(0.75), fontSize: 12.5),
                           ),
                           const SizedBox(height: 12),
@@ -129,19 +162,39 @@ class _FirmaKoduScreenState extends State<FirmaKoduScreen> {
                             controller: _kodCtrl,
                             textCapitalization: TextCapitalization.characters,
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, letterSpacing: 1.2),
-                            decoration: glassInputDeco('Proje / Firma Kodu', hint: 'Örn: FATIRA-KONYA26', prefixIcon: Icons.vpn_key_outlined),
+                            decoration: glassInputDeco('Proje / Firma Kodu', hint: 'Örn: FATIRA-X8K4M2', prefixIcon: Icons.vpn_key_outlined),
                           ),
                           const SizedBox(height: 12),
-                          OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              side: BorderSide(color: Colors.white.withOpacity(0.35)),
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                            ),
-                            onPressed: _yukleniyor ? null : _mevcutKodlaGir,
-                            icon: const Icon(Icons.login),
-                            label: const Text('Kod ile Bağlan', style: TextStyle(fontWeight: FontWeight.bold)),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Colors.white,
+                                    side: BorderSide(color: Colors.white.withOpacity(0.35)),
+                                    padding: const EdgeInsets.symmetric(vertical: 14),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                  ),
+                                  onPressed: _yukleniyor ? null : _mevcutKodlaGir,
+                                  icon: const Icon(Icons.login),
+                                  label: const Text('Kod ile Bağlan', style: TextStyle(fontWeight: FontWeight.bold)),
+                                ),
+                              ),
+                              if (!isDesktop) ...[
+                                const SizedBox(width: 10),
+                                FilledButton.icon(
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: kGold,
+                                    foregroundColor: kDeepNavy,
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                  ),
+                                  onPressed: _yukleniyor ? null : _qrOkut,
+                                  icon: const Icon(Icons.qr_code_scanner_rounded),
+                                  label: const Text('QR Okut', style: TextStyle(fontWeight: FontWeight.w900)),
+                                ),
+                              ],
+                            ],
                           ),
                         ],
                       ),
@@ -152,6 +205,87 @@ class _FirmaKoduScreenState extends State<FirmaKoduScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class TextWeightBold extends TextStyle {
+  const TextWeightBold() : super(fontWeight: FontWeight.bold);
+}
+
+class _QrTarayiciEkrani extends StatefulWidget {
+  const _QrTarayiciEkrani();
+
+  @override
+  State<_QrTarayiciEkrani> createState() => _QrTarayiciEkraniState();
+}
+
+class _QrTarayiciEkraniState extends State<_QrTarayiciEkrani> {
+  final MobileScannerController _ctrl = MobileScannerController(
+    detectionSpeed: DetectionSpeed.noDuplicates,
+  );
+  bool _yakalandi = false;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: kDeepNavy,
+        foregroundColor: Colors.white,
+        title: const Text('Proje QR Kodunu Okut', style: TextStyle(fontWeight: FontWeight.bold)),
+      ),
+      body: Stack(
+        children: [
+          MobileScanner(
+            controller: _ctrl,
+            onDetect: (capture) {
+              if (_yakalandi) return;
+              for (final barcode in capture.barcodes) {
+                final val = barcode.rawValue;
+                if (val != null && val.trim().isNotEmpty) {
+                  _yakalandi = true;
+                  Navigator.of(context).pop(val.trim());
+                  break;
+                }
+              }
+            },
+          ),
+          Center(
+            child: Container(
+              width: 240,
+              height: 240,
+              decoration: BoxDecoration(
+                border: Border.all(color: kGold, width: 3),
+                borderRadius: BorderRadius.circular(20),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: 36,
+            left: 24,
+            right: 24,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.68),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Text(
+                'Diğer cihazdaki FATIRA QR kodunu çerçevenin içine tutun',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
