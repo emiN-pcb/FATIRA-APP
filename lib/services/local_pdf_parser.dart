@@ -95,6 +95,7 @@ class LocalPdfParser {
     for (int idx = 0; idx < priorityPatterns.length; idx++) {
       final matches = priorityPatterns[idx].allMatches(text).toList();
       if (matches.isEmpty) continue;
+      // Öncelikli etiketlerde (Ödenecek Tutar, İşlem Tutarı vb.) ilk/son eşleşeni al, büyüğü zorlama!
       if (idx <= 1) {
         for (final m in matches.reversed) {
           final v = _parseTrNumber(m.group(1) ?? '');

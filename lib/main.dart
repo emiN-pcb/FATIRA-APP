@@ -138,15 +138,44 @@ class AnaKabuk extends StatefulWidget {
   State<AnaKabuk> createState() => _AnaKabukState();
 }
 
-class _AnaKabukState extends State<AnaKabuk> {
+class _AnaKabukState extends State<AnaKabuk> with WidgetsBindingObserver {
   int _secili = 0;
   int _refreshTrigger = 0;
   GuncellemeBilgisi? _yeniSurum;
+  bool _syncCalisiyor = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _guncellemeBak();
+    _sessizSenkronize();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _sessizSenkronize();
+    }
+  }
+
+  Future<void> _sessizSenkronize() async {
+    if (_syncCalisiyor) return;
+    _syncCalisiyor = true;
+    try {
+      final msg = await SyncService.instance.senkronizeEt();
+      if (mounted && msg.startsWith('Bulut senkronizasyonu')) {
+        setState(() => _refreshTrigger++);
+      }
+    } finally {
+      _syncCalisiyor = false;
+    }
   }
 
   Future<void> _guncellemeBak() async {

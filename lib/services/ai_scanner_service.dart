@@ -112,7 +112,7 @@ Bu belge (fotoğraf veya PDF) bir Türkçe "$belgeTuru" belgesidir (e-fatura, ba
 Belgeden bilgileri çıkar ve SADECE geçerli saf JSON döndür (başka hiçbir metin veya markdown yazma):
 {
   "tarih": "YYYY-MM-DD formatında belge tarihi, bulunamazsa null",
-  "tutar": genel toplam veya ödenen net tutar (sadece ondalıklı sayı, örn 18500.50, bulunamazsa null),
+  "tutar": tevkifatlı faturalarda Vergiler Dahil Toplam yerine KESİNLİKLE Ödenecek Tutar, yoksa genel toplam/ödenen net tutar (sadece ondalıklı sayı, örn 19720.00, bulunamazsa null),
   "sirket": "faturanın kesildiği veya ödemeyi gönderen şirket/kişi adı, bulunamazsa null",
   "plaka": "varsa araç plakası (örn 42 ABC 123), yoksa null",
   "kategori": "Gider belgesiyse şunlardan en uygunu: Yakıt Gideri, Bakım / Tamir, HGS / OGS, Lastik, Sigorta / Kasko; değilse null",
