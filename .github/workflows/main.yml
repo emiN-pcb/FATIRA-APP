@@ -1,4 +1,4 @@
-name: FATIRA v6.3 Pro - Android APK, Windows EXE ve iOS Web PWA
+name: FATIRA v6.4 Pro - Android APK, Windows EXE ve iOS Web PWA
 
 on:
   push:
@@ -39,6 +39,19 @@ jobs:
                   mt = mt.replace('<application', '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
               if 'android.permission.CAMERA' not in mt:
                   mt = mt.replace('<application', '<uses-permission android:name="android.permission.CAMERA"/>\n    <application', 1)
+              if 'android:scheme="https"' not in mt:
+                  q_block = '''    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="http" />
+        </intent>
+    </queries>
+</manifest>'''
+                  mt = mt.replace('</manifest>', q_block, 1)
               mf.write_text(mt)
           gp = pathlib.Path("android/gradle.properties")
           if gp.exists():
