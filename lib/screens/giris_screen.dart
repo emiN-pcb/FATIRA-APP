@@ -351,6 +351,26 @@ class _GirisScreenState extends State<GirisScreen> {
                         trailing: IconButton(
                           icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
                           onPressed: () async {
+                            final onay = await showDialog<bool>(
+                              context: ctx,
+                              builder: (dCtx) => AlertDialog(
+                                backgroundColor: const Color(0xFF0F2140),
+                                title: const Text('Şirketi Sil', style: TextStyle(color: Colors.white)),
+                                content: Text(
+                                  '${s.ad} şirketini silmek istiyor musunuz?\n\nUyarı: Bu şirkete ait kayıtlar da gizlenebilir.',
+                                  style: const TextStyle(color: Colors.white70),
+                                ),
+                                actions: [
+                                  TextButton(onPressed: () => Navigator.pop(dCtx, false), child: const Text('İptal', style: TextStyle(color: Colors.white70))),
+                                  FilledButton(
+                                    style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+                                    onPressed: () => Navigator.pop(dCtx, true),
+                                    child: const Text('Evet, Sil'),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (onay != true) return;
                             await DbService.instance.sirketSil(s.id);
                             await _verileriYukle();
                             setDlg(() {});
@@ -430,6 +450,26 @@ class _GirisScreenState extends State<GirisScreen> {
                         trailing: IconButton(
                           icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
                           onPressed: () async {
+                            final onay = await showDialog<bool>(
+                              context: ctx,
+                              builder: (dCtx) => AlertDialog(
+                                backgroundColor: const Color(0xFF0F2140),
+                                title: const Text('Plakayı Sil', style: TextStyle(color: Colors.white)),
+                                content: Text(
+                                  '${pl.plaka} plakasını silmek istiyor musunuz?',
+                                  style: const TextStyle(color: Colors.white70),
+                                ),
+                                actions: [
+                                  TextButton(onPressed: () => Navigator.pop(dCtx, false), child: const Text('İptal', style: TextStyle(color: Colors.white70))),
+                                  FilledButton(
+                                    style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+                                    onPressed: () => Navigator.pop(dCtx, true),
+                                    child: const Text('Evet, Sil'),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (onay != true) return;
                             await DbService.instance.plakaSil(pl.id);
                             await _verileriYukle();
                             setDlg(() {});

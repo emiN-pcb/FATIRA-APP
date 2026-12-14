@@ -1,7 +1,7 @@
 name: fatira
 description: FATIRA - Tasima Finans, Fatura, Odeme ve Gider Takip (Android, Windows, iOS Web PWA)
 publish_to: 'none'
-version: 6.3.1+10
+version: 6.4.0+11
 
 environment:
   sdk: '>=3.4.0 <4.0.0'

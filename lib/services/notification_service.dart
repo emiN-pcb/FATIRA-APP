@@ -32,6 +32,20 @@ class NotificationService {
     await tumBildirimleriPlanla();
   }
 
+  String _hatirlaticiMesaji(Hatirlatici h, int gunOnce) {
+    final tarihStr = tarihTr(h.bitisTarihi);
+    if (gunOnce == 30) {
+      return '${h.baslik} bitişine 1 ay kaldı ($tarihStr)';
+    } else if (gunOnce == 7) {
+      return '${h.baslik} bitişine 1 hafta kaldı ($tarihStr)';
+    } else if (gunOnce == 1) {
+      return '${h.baslik} için yarın son gün! ($tarihStr)';
+    } else if (gunOnce == 0) {
+      return '${h.baslik} için BUGÜN son gün! ($tarihStr)';
+    }
+    return '${h.baslik} için son $gunOnce gün ($tarihStr)';
+  }
+
   Future<void> tumBildirimleriPlanla() async {
     if (!_ready || !_isAndroid) return;
     await _plugin.cancelAll();
@@ -85,7 +99,8 @@ class NotificationService {
       for (final h in hatirlaticilar) {
         final bitis = DateTime.tryParse(h.bitisTarihi);
         if (bitis == null) continue;
-        for (final gunOnce in [15, 3]) {
+        // 1 ay (30 gün), 1 hafta (7 gün), 1 gün önce ve son gün (0) sabah 10:00
+        for (final gunOnce in [30, 7, 1, 0]) {
           final hedef = bitis.subtract(Duration(days: gunOnce));
           final zaman = tz.TZDateTime(tz.local, hedef.year, hedef.month, hedef.day, 10, 0);
           if (zaman.isAfter(simdi)) {
@@ -93,7 +108,7 @@ class NotificationService {
             await _plugin.zonedSchedule(
               nid++,
               'FATIRA Hatırlatma: $plakaBilgi${h.tur}',
-              '${h.baslik} için son $gunOnce gün (${tarihTr(h.bitisTarihi)})',
+              _hatirlaticiMesaji(h, gunOnce),
               zaman,
               details,
               androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -111,6 +126,11 @@ class NotificationService {
       android: AndroidNotificationDetails('fatira_bildirimleri', 'FATIRA Otomatik Bildirimler',
           importance: Importance.high, priority: Priority.high),
     );
-    await _plugin.show(9999, 'FATIRA Bildirimleri Aktif', 'Ay sonu (12:00), 31 Aralık ve sigorta/muayene hatırlatıcıları hazır!', details);
+    await _plugin.show(
+      9999,
+      'FATIRA Bildirimleri Aktif',
+      'Ay sonu (12:00), 31 Aralık ve 1 ay / 1 hafta / 1 gün / son gün hatırlatıcıları hazır!',
+      details,
+    );
   }
 }
